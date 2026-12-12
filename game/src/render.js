@@ -516,14 +516,14 @@ export function createRenderer(canvas) {
 
   function drawTitle(state, best) {
     // left title panel over the glowing preview maze
-    const x = 36;
+    const x = 28;
     const y = 104;
-    const w = 512;
+    const w = 438;
     const h = 470;
     ctx.save();
     const grad = ctx.createLinearGradient(x, y, x + w, y + h);
-    grad.addColorStop(0, 'rgba(7,10,24,0.93)');
-    grad.addColorStop(1, 'rgba(7,10,24,0.78)');
+    grad.addColorStop(0, 'rgba(7,10,24,0.82)');
+    grad.addColorStop(1, 'rgba(7,10,24,0.60)');
     rr(x, y, w, h, 20);
     ctx.fillStyle = grad;
     ctx.fill();
@@ -536,7 +536,7 @@ export function createRenderer(canvas) {
     tg.addColorStop(0, '#ffe9a8');
     tg.addColorStop(0.55, P.gold);
     tg.addColorStop(1, P.goldDeep);
-    ctx.font = fontFor(66, true, 'bold');
+    ctx.font = fontFor(58, true, 'bold');
     ctx.fillStyle = tg;
     ctx.textAlign = 'center';
     ctx.shadowColor = 'rgba(255,180,60,0.45)';
@@ -547,21 +547,21 @@ export function createRenderer(canvas) {
     text('Carry your lantern through a maze that is', x + w / 2, y + 188, 17, P.text, 'center');
     text('new every level. Reach the golden Dawn Portal.', x + w / 2, y + 212, 17, P.text, 'center');
     const feats = [
-      '✦  Perfect mazes grow each level — bigger, braided',
-      '✦  Fog of war: your map fills in as you explore',
-      '✦  Moonshards: a detour that widens your light',
+      '✦  Perfect mazes grow every level',
+      '✦  Fog of war: your map fills as you go',
+      '✦  Moonshards widen your lantern light',
     ];
-    feats.forEach((f, i) => text(f, x + 34, y + 252 + i * 27, 16, '#cdd8f5', 'left'));
+    feats.forEach((f, i) => text(f, x + 30, y + 252 + i * 27, 15, '#cdd8f5', 'left'));
     rr(x + 34, y + 336, w - 68, 62, 10);
     ctx.fillStyle = 'rgba(47,211,184,0.10)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(47,211,184,0.45)';
     ctx.lineWidth = 1;
     ctx.stroke();
-    text('WASD / Arrows move · Click explored tile to walk', x + 52, y + 360, 14, P.text, 'left', false, 'bold');
+    text('WASD / Arrows move · Click a tile to walk', x + 52, y + 360, 14, P.text, 'left', false, 'bold');
     text('H hint · P pause · R restart · M sound', x + 52, y + 382, 14, P.muted, 'left');
     const pulse = 0.82 + Math.sin(state.animTime * 3) * 0.18;
-    rr(x + 92, y + 414, w - 184, 44, 12);
+    rr(x + 64, y + 414, w - 128, 44, 12);
     ctx.globalAlpha = pulse;
     ctx.fillStyle = P.gold;
     ctx.fill();

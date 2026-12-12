@@ -27,20 +27,13 @@ function stageWalk(world, { solutionFraction, detour }) {
 }
 
 /**
- * Walk the solution only until the explored fraction reaches targetPct, then step a few
- * cells toward the nearest Moonshard (and optionally back toward the portal), so the
- * frame shows real fog: much of the maze still black, the map only partly filled.
+ * Walk the full path to the nearest Moonshard and collect it (score > 0, lantern boosted
+ * wide), then step a few cells back toward the portal. On the bigger mid-level mazes this
+ * leaves the explored fraction mid-range with thick fog still ahead.
  */
-function stageExplore(world, targetPct, detourSteps, towardPortalSteps) {
-  const solution = world.solutionPath();
-  const total = world.state.maze.cols * world.state.maze.rows;
-  for (let i = 1; i < solution.length; i += 1) {
-    world.walkInstantPath([solution[i - 1], solution[i]]);
-    if (world.state.wonLevel) break;
-    if (world.state.seen.size / total >= targetPct) break;
-  }
+function stageCollectShard(world, towardPortalSteps) {
   const toShard = nearestShardPath(world, false);
-  if (toShard && detourSteps > 0) world.walkInstantPath(toShard.slice(0, detourSteps + 1));
+  if (toShard) world.walkInstantPath(toShard);
   if (towardPortalSteps > 0) {
     const rest = world.pathTo(world.state.exitIdx, false);
     if (rest) world.walkInstantPath(rest.slice(0, towardPortalSteps + 1));
@@ -59,7 +52,8 @@ function settle(world, steps) {
 export function stageShot(name, world) {
   if (name === 'play') {
     world.resetRun();
-    stageExplore(world, 0.42, 6, 3);
+    world.startLevel(5);
+    stageCollectShard(world, 5);
     settle(world, 40);
     world.state.runTime += 13;
     return SCREEN_PLAY;
@@ -72,11 +66,11 @@ export function stageShot(name, world) {
   }
   if (name === 'level') {
     world.resetRun();
-    world.startLevel(5);
-    stageExplore(world, 0.46, 5, 0);
+    world.startLevel(7);
+    stageCollectShard(world, 12);
     settle(world, 40);
-    world.state.runTime += 74;
-    world.state.score += 2600;
+    world.state.runTime += 118;
+    world.state.score += 5200;
     return SCREEN_PLAY;
   }
   // start / anything else: title preview with the whole maze lit behind the panel.
