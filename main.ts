@@ -13,6 +13,7 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { rmSync as discardStaleTree } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +24,11 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(out, { recursive: true });
+// A reused output directory must not hand in leftovers: discard the trees this program
+// owns before copying, so renamed/deleted game files or a stale fifth screenshot from an
+// earlier run cannot leak into the entry (or trip the screenshot cap). A fresh directory
+// has nothing to discard, and the copied output is then exactly what it was before.
+for (const owned of ['game', 'screenshots']) discardStaleTree(join(out, owned), { recursive: true, force: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
